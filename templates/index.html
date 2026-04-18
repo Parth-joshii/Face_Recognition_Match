@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Celebrity Lookalike Finder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(120deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .description {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .ai-features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .ai-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .barcode-container {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .barcode-container img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        
+        .scanner-container {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .scanner {
+            width: 100%;
+            height: 200px;
+            background: #2c3e50;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scanner::after {
+            content: '';
+            position: absolute;
+            height: 4px;
+            width: 100%;
+            background: #3498db;
+            top: 50%;
+            box-shadow: 0 0 15px 5px rgba(52, 152, 219, 0.5);
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        
+        .attendance-log {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .log-entry {
+            padding: 14px 18px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        
+        .log-entry:hover {
+            background: #f9f9f9;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .time {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .employee-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .employee-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .employee-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .employee-header {
+            background: linear-gradient(120deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .employee-body {
+            padding: 20px;
+        }
+        
+        .employee-detail {
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .employee-detail span:first-child {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .employee-barcode {
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: #eef5ff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .analytics-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .analytics-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .analytics-card h3 {
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .analytics-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .analytics-card .change {
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .positive {
+            color: #27ae60;
+        }
+        
+        .negative {
+            color: #e74c3c;
+        }
+        
+        .camera-feed {
+            width: 100%;
+            height: 300px;
+            background: #2c3e50;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .camera-feed video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .camera-placeholder {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .scanning-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .scan-line {
+            position: absolute;
+            height: 4px;
+            width: 100%;
+            background: #3498db;
+            top: 50%;
+            box-shadow: 0 0 15px 5px rgba(52, 152, 219, 0.5);
+            animation: scan 2s linear infinite;
+        }
+        
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header style="background: linear-gradient(120deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);">
+            <h1><i class="fas fa-star-half-alt"></i> AI Celebrity Lookalike Finder</h1>
+            <p class="description">Upload your photo and discover which world-famous celebrity you resemble the most using advanced CNN Deep Learning</p>
+            
+            <div class="ai-features">
+                <div class="ai-badge">
+                    <i class="fas fa-microchip"></i>
+                    <span>CNN Face Models</span>
+                </div>
+                <div class="ai-badge">
+                    <i class="fas fa-magic"></i>
+                    <span>Feature Extraction</span>
+                </div>
+                <div class="ai-badge">
+                    <i class="fas fa-user-friends"></i>
+                    <span>140+ Celebrities</span>
+                </div>
+                <div class="ai-badge">
+                    <i class="fas fa-sync"></i>
+                    <span>Continual Learning</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="registration">Finder & Learning</div>
+            <div class="tab" data-tab="attendance">Live AI Vision</div>
+        </div>
+        
+        <div class="tab-content active" id="registration-tab">
+            <div class="dashboard">
+                <div class="card">
+                    <h2><i class="fas fa-search"></i> Find Your Lookalike</h2>
+                    <p>Upload a clear photo of yourself to see which celebrity matches your features.</p>
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label for="userName">Tell AI your name (to learn you)</label>
+                        <input type="text" id="userName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label for="faceUpload">Choose Photo</label>
+                            <input type="file" id="faceUpload" accept="image/*">
+                        </div>
+                        <div style="flex: 1; align-self: flex-end;">
+                            <button id="cameraToggleBtn" style="width: 100%; justify-content: center; background: #6c5ce7;">
+                                <i class="fas fa-camera"></i> Use Camera
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="scanner-container">
+                        <div class="scanner" id="result-scanner" style="height: 250px; background: #000; border: 2px solid #3498db; position: relative;">
+                            <div id="status-text">Ready to Scan</div>
+                            <img id="preview-img" style="max-height: 100%; max-width: 100%; display: none;">
+                            <video id="capture-video" style="width: 100%; height: 100%; object-fit: cover; display: none;" autoplay playsinline></video>
+                        </div>
+                        <button id="findLookalikeBtn" style="width: 100%; margin-top: 15px; background: linear-gradient(90deg, #b21f1f, #fdbb2d);">
+                            <i class="fas fa-bolt"></i> ANALYZE FEATURES
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card" id="result-card" style="display: block;">
+                    <h2><i class="fas fa-poll-h"></i> AI Analysis Result</h2>
+                    <div id="no-result-msg" style="text-align: center; color: #7f8c8d; padding: 40px 0;">
+                        <i class="fas fa-brain fa-3x" style="margin-bottom: 20px; opacity: 0.3;"></i>
+                        <p>Upload a photo to see results</p>
+                    </div>
+                    <div id="result-content" style="display: none; text-align: center;">
+                        <div style="font-size: 1.2rem; margin-bottom: 10px;">You look like:</div>
+                        <div id="match-name" style="font-size: 2.5rem; font-weight: 800; color: #b21f1f; margin-bottom: 5px;">Aamir Khan</div>
+                        <div id="match-confidence" style="font-size: 1.1rem; color: #27ae60; margin-bottom: 20px;">94% Match Probability</div>
+                        
+                        <div style="background: #f1f1f1; padding: 15px; border-radius: 10px; margin-top: 10px;">
+                            <i class="fas fa-info-circle"></i>
+                            <span id="training-msg">System will fine-tune after 5 new uploads.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="barcode-container" style="margin-top: 30px;">
+                        <h3>Continual Learning Progress</h3>
+                        <div class="progress" style="height: 25px; background: #eee; border-radius: 10px; overflow: hidden; margin: 15px 0;">
+                            <div id="progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #3498db, #2ecc71); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; transition: width 0.5s;">
+                                0%
+                            </div>
+                        </div>
+                        <p>Total learning capacity for next auto-tuning phase</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="attendance-tab">
+            <div class="dashboard">
+                <div class="card">
+                    <h2><i class="fas fa-video"></i> Real-time AI Recognition</h2>
+                    <p>Start your camera to see the AI recognize you and others in real-time.</p>
+                    
+                    <div class="scanner-container">
+                        <div class="camera-feed" style="position: relative; height: 400px; background: #000;">
+                            <video id="live-video" style="width: 100%; height: 100%; object-fit: cover;" autoplay playsinline></video>
+                            <canvas id="overlay-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+                            <div class="camera-placeholder" id="video-placeholder" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                <i class="fas fa-camera-retro fa-4x" style="opacity: 0.3; margin-bottom: 20px;"></i>
+                                <p>Camera is offline</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button id="start-camera-live" style="flex: 1; background: #27ae60;">
+                                <i class="fas fa-play"></i> START VISION
+                            </button>
+                            <button id="stop-camera-live" style="flex: 1; background: #e74c3c;">
+                                <i class="fas fa-stop"></i> SHUTDOWN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-brain"></i> Live Recognition Logs</h2>
+                    <div class="attendance-log" id="live-logs">
+                        <div class="log-entry" style="opacity: 0.5;">
+                            <span>Waiting for camera input...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        
+
+    </div>
+
+    <script>
+        // Live AI Vision Camera Logic
+        let liveStream = null;
+        let isProcessing = false;
+        const video = document.getElementById('live-video');
+        const canvas = document.getElementById('overlay-canvas');
+        const ctx = canvas.getContext('2d');
+        const placeholder = document.getElementById('video-placeholder');
+
+        document.getElementById('start-camera-live').addEventListener('click', async () => {
+            try {
+                liveStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                video.srcObject = liveStream;
+                placeholder.style.display = 'none';
+                
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    startLiveRecognition();
+                };
+            } catch (err) {
+                alert("Camera access denied: " + err.message);
+            }
+        });
+
+        document.getElementById('stop-camera-live').addEventListener('click', () => {
+            if (liveStream) {
+                liveStream.getTracks().forEach(track => track.stop());
+                liveStream = null;
+                placeholder.style.display = 'block';
+                video.srcObject = null;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        });
+
+        function startLiveRecognition() {
+            if (!liveStream) return;
+            setInterval(async () => {
+                if (isProcessing || !liveStream) return;
+                isProcessing = true;
+
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = video.videoWidth;
+                tempCanvas.height = video.videoHeight;
+                tempCanvas.getContext('2d').drawImage(video, 0, 0);
+                const imageData = tempCanvas.toDataURL('image/jpeg', 0.7);
+
+                try {
+                    const response = await fetch('/predict_frame', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image: imageData })
+                    });
+                    const data = await response.json();
+                    drawResults(data.matches);
+                } catch (err) {
+                    console.error("Inference Error:", err);
+                } finally {
+                    isProcessing = false;
+                }
+            }, 300);
+        }
+
+        function drawResults(matches) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!matches) return;
+            matches.forEach(match => {
+                const [x, y, w, h] = match.bbox;
+                ctx.strokeStyle = match.confidence > 0.7 ? '#27ae60' : '#e74c3c';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x, y, w, h);
+                ctx.fillStyle = match.confidence > 0.7 ? '#27ae60' : '#e74c3c';
+                const label = `${match.name} (${(match.confidence * 100).toFixed(0)}%)`;
+                const textWidth = ctx.measureText(label).width;
+                ctx.fillRect(x, y - 25, textWidth + 10, 25);
+                ctx.fillStyle = 'white';
+                ctx.font = '16px Segoe UI';
+                ctx.fillText(label, x + 5, y - 7);
+                if (match.confidence > 0.8) addLiveLog(match.name);
+            });
+        }
+
+        function addLiveLog(name) {
+            const logs = document.getElementById('live-logs');
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (logs.firstChild && logs.firstChild.innerHTML && logs.firstChild.innerHTML.includes(name)) return;
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span><strong>Recognized:</strong> ${name}</span> <span class="time">${time}</span>`;
+            logs.prepend(entry);
+            if (logs.children.length > 10) logs.removeChild(logs.lastChild);
+        }
+
+        // Direct Photo Capture & Prediction Logic
+        let captureStream = null;
+        const captureVideo = document.getElementById('capture-video');
+        const cameraToggleBtn = document.getElementById('cameraToggleBtn');
+        const findBtn = document.getElementById('findLookalikeBtn');
+
+        cameraToggleBtn.addEventListener('click', async () => {
+            if (captureStream) {
+                stopCapture();
+            } else {
+                try {
+                    captureStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    captureVideo.srcObject = captureStream;
+                    captureVideo.style.display = 'block';
+                    document.getElementById('status-text').style.display = 'none';
+                    document.getElementById('preview-img').style.display = 'none';
+                    cameraToggleBtn.innerHTML = '<i class="fas fa-times"></i> Close Camera';
+                    findBtn.innerHTML = '<i class="fas fa-camera"></i> SNAP & ANALYZE';
+                } catch (err) {
+                    alert("Camera error: " + err.message);
+                }
+            }
+        });
+
+        function stopCapture() {
+            if (captureStream) {
+                captureStream.getTracks().forEach(track => track.stop());
+                captureStream = null;
+                captureVideo.style.display = 'none';
+                document.getElementById('status-text').style.display = 'block';
+                cameraToggleBtn.innerHTML = '<i class="fas fa-camera"></i> Use Camera';
+                findBtn.innerHTML = '<i class="fas fa-bolt"></i> ANALYZE FEATURES';
+            }
+        }
+
+        findBtn.addEventListener('click', async function() {
+            const fileInput = document.getElementById('faceUpload');
+            const nameInput = document.getElementById('userName');
+            const statusText = document.getElementById('status-text');
+            const previewImg = document.getElementById('preview-img');
+            
+            if (!nameInput.value || nameInput.value.trim() === "") {
+                alert('Please enter your name first for the AI to learn you!');
+                return;
+            }
+
+            let blob;
+            let filename = 'photo.jpg';
+
+            if (captureStream) {
+                const canvasOut = document.createElement('canvas');
+                canvasOut.width = captureVideo.videoWidth;
+                canvasOut.height = captureVideo.videoHeight;
+                canvasOut.getContext('2d').drawImage(captureVideo, 0, 0);
+                blob = await new Promise(resolve => canvasOut.toBlob(resolve, 'image/jpeg', 0.8));
+                stopCapture();
+                previewImg.src = URL.createObjectURL(blob);
+                previewImg.style.display = 'block';
+            } else {
+                if (!fileInput.files[0]) {
+                    alert('Please select a photo or use the camera!');
+                    return;
+                }
+                blob = fileInput.files[0];
+                filename = blob.name;
+                previewImg.src = URL.createObjectURL(blob);
+                previewImg.style.display = 'block';
+            }
+
+            const formData = new FormData();
+            formData.append('file', blob, filename);
+            formData.append('name', nameInput.value || 'Anonymous');
+            statusText.textContent = 'Analyzing...';
+            statusText.style.display = 'block';
+
+            try {
+                const response = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else if (data.matches && data.matches.length > 0) {
+                    document.getElementById('no-result-msg').style.display = 'none';
+                    document.getElementById('result-content').style.display = 'block';
+                    document.getElementById('match-name').textContent = data.matches[0].name;
+                    document.getElementById('match-confidence').textContent = `${(data.matches[0].confidence * 100).toFixed(1)}% Match Probability`;
+                    const progressBar = document.getElementById('progress-bar');
+                    progressBar.style.width = data.progress + '%';
+                    progressBar.textContent = data.progress + '%';
+                } else {
+                    alert('No face detected.');
+                }
+            } catch (err) {
+                alert('Connection error.');
+            } finally {
+                statusText.style.display = 'none';
+            }
+        });
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(`${this.dataset.tab}-tab`).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

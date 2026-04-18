@@ -1,0 +1,9 @@
+face_recognition_project/
+│
+├── main.py
+├── collect_data.py
+├── train_model.py
+├── recognize_faces.py
+├── utils.py
+├── requirements.txt
+└── README.md

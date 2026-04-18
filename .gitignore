@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Data and Uploads (Too large for GitHub)
+face_data/
+uploads/
+recognition_results/
+
+# Large binaries (GitHub limit is 100MB)
+face_model.pkl
+face_model_backup_*.pkl
+training_history.pkl
+cnn_model_20*.keras
+label_encoder_20*.pkl
+*_backup_*
+*.keras
+*.pkl
+
+# Allow only current core models if they are needed and small
+!best_cnn_model.keras
+!label_encoder.pkl
+!cnn_face_model.keras
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
